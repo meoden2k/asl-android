@@ -1,55 +1,85 @@
 # asl-android
 
-Tìm hiểu triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện một tập chữ cái ASL tĩnh.
+Tìm hiểu triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện một tập chữ cái ASL tĩnh. Hướng triển khai: **Java + XML cho Android**, **Python cho dữ liệu và mô hình**.
 
-Ngôn ngữ triển khai dự kiến: **Java và giao diện XML cho ứng dụng Android**; **Python cho dữ liệu, huấn luyện, chuyển đổi và đánh giá mô hình**.
+## Trạng thái và phạm vi
 
-## Trạng thái
+Repository hiện gồm tài liệu seminar, lộ trình nghiên cứu và mã Python khởi đầu. Chưa có ứng dụng Android, dataset tự thu hoặc mô hình đã huấn luyện được xác minh. Thư mục `android/` sẽ được tạo khi bắt đầu triển khai ứng dụng.
 
-Repository hiện gồm tài liệu seminar, lộ trình nghiên cứu và mã Python khởi đầu cho huấn luyện/đánh giá. Chưa có ứng dụng Android, dataset tự thu hoặc mô hình đã huấn luyện được xác minh. Các con số minh họa trong tài liệu không phải kết quả thực nghiệm.
-
-## Hướng tiếp cận
+Phạm vi đề xuất: 10 chữ **A, B, C, D, F, I, L, O, V, Y**, chưa dịch chuỗi ký hiệu thành câu.
 
 ```text
 Camera → MediaPipe lấy điểm tay → Chuẩn hóa
        → Bộ phân loại chạy bằng LiteRT → Hiển thị chữ hoặc chờ
 ```
 
-Phạm vi đề xuất: 10 chữ cái ASL tĩnh **A, B, C, D, F, I, L, O, V, Y**. Hệ thống minh họa không thực hiện dịch chuỗi ký hiệu thành câu.
-
 ## Tài liệu
 
-- [Nội dung seminar 20 phút](research/SEMINAR_KIEN_THUC_20_PHUT.md): bố cục bốn phần, từ bài toán đến triển khai và đánh giá Android.
-- [Lộ trình nghiên cứu](research/LO_TRINH.md): dữ liệu, baseline, các phép so sánh và hướng triển khai.
-- [Phạm vi kiểm tra mã](research/VERIFICATION.md).
+- [Seminar 20 phút](docs/seminar.md): bố cục bốn phần, từ bài toán đến triển khai Android và đánh giá.
+- [Lộ trình nghiên cứu](docs/roadmap.md): dữ liệu, giao thức thí nghiệm, hướng dẫn huấn luyện và tích hợp Java.
 
-## Mã khởi đầu
+## Cấu trúc
 
-| File | Công dụng |
-|---|---|
-| `research/train_landmarks.py` | Huấn luyện, xuất TFLite, chọn ngưỡng trên validation và đánh giá |
-| `research/summarize_runs.py` | Tổng hợp thống kê theo cấu hình, nhóm người và seed |
-| `research/splits.example.json` | Ví dụ chia train/validation/test theo người |
-| `research/cv_splits/` | Ba fold trên tập người phát triển |
-| `research/results.template.csv` | Mẫu ghi kết quả thực nghiệm |
+```text
+asl-android/
+├── README.md
+├── .gitignore
+├── .python-version
+├── docs/
+│   ├── seminar.md
+│   ├── roadmap.md
+│   └── assets/
+├── ml/
+│   ├── __init__.py
+│   ├── train_landmarks.py
+│   ├── summarize_runs.py
+│   ├── requirements*.txt
+│   ├── results.template.csv
+│   └── configs/
+│       ├── splits.example.json
+│       └── cv_splits/
+└── tests/
+    ├── __init__.py
+    └── test_evaluation.py
+```
 
-Mỗi dòng dữ liệu JSONL tương ứng một lượt tạo tư thế độc lập. Schema và các lệnh huấn luyện nằm trong [lộ trình](research/LO_TRINH.md). Không đưa dữ liệu cá nhân, model tải ngoài hoặc dữ liệu chưa được phép chia sẻ vào repository.
+`data/` chứa dữ liệu cục bộ; `runs/` chứa model và kết quả thí nghiệm. Hai thư mục này được Git bỏ qua. Không đưa dữ liệu cá nhân, thông tin đăng nhập hoặc model chưa được phép chia sẻ vào repository.
 
-Classifier có 10 nhãn chữ. `__unknown__` và `__no_hand__` là nhãn đánh giá/hiệu chỉnh, không phải hai lớp bổ sung trong mô hình. Mỗi lượt cần ghi rõ `condition` và trường `landmarks`; dùng `null` khi không tạo được điểm tay. Dùng calibration gắn đúng file `.tflite` khi đưa ngưỡng nhận diện sang Android.
+## Chạy kiểm thử
 
-## Chạy kiểm thử logic đánh giá
+Chạy các lệnh từ **thư mục gốc repository**:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r research/requirements-tests.txt
-python3 -m unittest discover -s research -p test_evaluation.py -v
+python3 -m pip install -r ml/requirements-tests.txt
+python3 -m unittest discover -s tests -t . -v
 ```
 
-Các kiểm thử dùng dữ liệu/điểm mô hình tổng hợp; không đo độ chính xác ASL hoặc hiệu năng Android.
+Bộ kiểm thử dùng dữ liệu/điểm mô hình tổng hợp để kiểm tra chuẩn hóa, chia dữ liệu theo người, ngưỡng từ chối, thống kê đánh giá và tổng hợp fold/seed. Có 19 kiểm thử; chúng không đo accuracy ASL hoặc hiệu năng Android.
 
-## Môi trường huấn luyện
+Phần kiểm thử nhẹ đã chạy trên Python 3.14.4, NumPy 2.5.5 và scikit-learn 1.10.0. Chưa xác minh tích hợp TensorFlow, LiteRT, Quantizer hoặc build ứng dụng Android trong môi trường này.
 
-Profile đề xuất là Python 3.12. Các dependency đầy đủ nằm trong `research/requirements-quantize.txt`; gói huấn luyện và đánh giá được tách trong các file requirements tương ứng. Chưa có lockfile cho stack đầy đủ đã xác minh; cần kiểm tra tương thích, chạy thử huấn luyện/chuyển đổi rồi mới khóa phiên bản. Xem [hướng dẫn môi trường](research/LO_TRINH.md).
+## Huấn luyện và đánh giá
 
-Nguồn tài liệu và vị trí áp dụng được liệt kê trong tài liệu seminar và lộ trình.
+Profile đề xuất cho stack ML đầy đủ là **Python 3.12**, được ghi tại `.python-version` ở thư mục gốc. Các nhóm dependency:
+
+| File | Mục đích |
+|---|---|
+| `ml/requirements.txt` | Huấn luyện bằng TensorFlow |
+| `ml/requirements-eval.txt` | Thêm runtime Python để đánh giá TFLite |
+| `ml/requirements-quantize.txt` | Thêm công cụ lượng tử hóa |
+| `ml/requirements-tests.txt` | Kiểm thử nhẹ, không cần TensorFlow |
+
+Xem tùy chọn dòng lệnh sau khi cài các dependency cần thiết:
+
+```bash
+python3 -m ml.train_landmarks --help
+python3 -m ml.summarize_runs --help
+```
+
+Schema JSONL và lệnh chạy từng bước nằm trong [lộ trình](docs/roadmap.md). Classifier có 10 nhãn chữ; `__unknown__` và `__no_hand__` dùng cho hiệu chỉnh/đánh giá, không phải hai lớp bổ sung. Mỗi trial cần `condition` và trường `landmarks` rõ ràng; dùng `null` khi không có điểm tay.
+
+Các split mẫu nằm trong `ml/configs/`. Ghi kết quả theo `ml/results.template.csv`; giữ metadata đầu vào, thứ tự nhãn và calibration khớp model khi đưa lên Android.
+
+Dependency huấn luyện/chuyển đổi chưa có lockfile cho một môi trường đầy đủ đã xác minh. Chỉ khóa phiên bản sau khi chạy thành công huấn luyện, chuyển đổi và đánh giá trên validation. Nguồn tài liệu và vị trí áp dụng được liệt kê trong tài liệu seminar và lộ trình.

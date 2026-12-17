@@ -141,4 +141,4 @@ Lời kết: “Đưa mô hình lên Android là nối đúng mô hình với d�
 | [4. Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Giải pháp lấy điểm tay, phần 2 |
 | [5. Model optimization](https://developers.google.com/edge/litert/quantization/model_optimization) | Hướng tối ưu, phần 4 |
 
-Chi tiết thực nghiệm: [LO_TRINH.md](LO_TRINH.md). Số người trình bày và số slide không quyết định bố cục nội dung này.
+Chi tiết thực nghiệm: [roadmap.md](roadmap.md). Số người trình bày và số slide không quyết định bố cục nội dung này.

@@ -4,7 +4,9 @@ Thời lượng: 21 ngày, 3 thành viên. Đây là kế hoạch thực nghiệ
 
 Ngôn ngữ đã chọn: **Java cho ứng dụng Android, XML cho giao diện Views**; **Python cho xử lý dữ liệu, huấn luyện, chuyển đổi và đánh giá mô hình**. Khi triển khai, các ví dụ tích hợp CameraX, MediaPipe và LiteRT sẽ viết bằng Java; repository hiện chưa có ứng dụng Android.
 
-Buổi sắp tới có thời lượng khoảng 20 phút, **chia sẻ kiến thức triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện ký hiệu**. Dùng [SEMINAR_KIEN_THUC_20_PHUT.md](SEMINAR_KIEN_THUC_20_PHUT.md) để trình bày hành trình từ mô hình đã học, chuyển đổi và tích hợp đến camera, suy luận và giao diện. Khái niệm được giải thích tại bước cần dùng, không tách thành chuỗi định nghĩa nhập môn. Lộ trình bên dưới là tài liệu triển khai đọc thêm; không cần đưa fold/seed, mã chạy và lịch thu mẫu vào bài nói chính. Không dùng kế hoạch như bằng chứng đã hoàn thành Android hoặc đã đạt chỉ tiêu.
+Các lệnh trong tài liệu chạy từ **thư mục gốc repository**. Tài liệu ở `docs/`, mã và dependency ML ở `ml/`, split/config ở `ml/configs/`, kiểm thử ở `tests/`.
+
+Buổi sắp tới có thời lượng khoảng 20 phút, **chia sẻ kiến thức triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện ký hiệu**. Dùng [seminar.md](seminar.md) để trình bày hành trình từ mô hình đã học, chuyển đổi và tích hợp đến camera, suy luận và giao diện. Khái niệm được giải thích tại bước cần dùng, không tách thành chuỗi định nghĩa nhập môn. Lộ trình bên dưới là tài liệu triển khai đọc thêm; không cần đưa fold/seed, mã chạy và lịch thu mẫu vào bài nói chính. Không dùng kế hoạch như bằng chứng đã hoàn thành Android hoặc đã đạt chỉ tiêu.
 
 **1. Phạm vi và quyết định kỹ thuật**
 
@@ -98,9 +100,9 @@ Chia theo người từ trước [R8], dùng P01–P06 làm tập phát triển 
 | 2 | P01/P02/P05/P06 | P03/P04 |
 | 3 | P01–P04 | P05/P06 |
 
-Các file trong `research/cv_splits/` chứa sẵn ba fold, tương ứng kiểm định theo nhóm người với hai người giữ lại mỗi fold. Chạy E0–E2 trên cùng fold và seed. Kết quả là thống kê chọn phương án trên dữ liệu phát triển, không phải ước lượng test độc lập; early stopping và chọn threshold đều dùng validation của fold. Nếu cần ước lượng CV không thiên lệch thì phải thêm lớp validation bên trong, vượt phạm vi tối thiểu hiện tại.
+Các file trong `ml/configs/cv_splits/` chứa sẵn ba fold, tương ứng kiểm định theo nhóm người với hai người giữ lại mỗi fold. Chạy E0–E2 trên cùng fold và seed. Kết quả là thống kê chọn phương án trên dữ liệu phát triển, không phải ước lượng test độc lập; early stopping và chọn threshold đều dùng validation của fold. Nếu cần ước lượng CV không thiên lệch thì phải thêm lớp validation bên trong, vượt phạm vi tối thiểu hiện tại.
 
-Sau chọn kiến trúc, cấu hình cuối mặc định dùng P01–P04 để train (400 lượt chữ + 80 lượt âm), P05/P06 để chọn ngưỡng của chính mô hình đó (200 + 40), P07/P08 để test (200 + 40). `splits.example.json` đã theo cấu hình 4/2/2 này. Chốt seed trước test; có thể chọn cố định seed 42 và chỉ dùng 43/44 để mô tả biến thiên.
+Sau chọn kiến trúc, cấu hình cuối mặc định dùng P01–P04 để train (400 lượt chữ + 80 lượt âm), P05/P06 để chọn ngưỡng của chính mô hình đó (200 + 40), P07/P08 để test (200 + 40). `ml/configs/splits.example.json` đã theo cấu hình 4/2/2 này. Chốt seed trước test; có thể chọn cố định seed 42 và chỉ dùng 43/44 để mô tả biến thiên.
 
 Không mặc định train lại trên cả P01–P06 rồi giữ nguyên ngưỡng cũ: phân bố confidence có thể đổi. Nếu muốn tận dụng cả sáu người, phải định nghĩa lại cách calibration độc lập hoặc xây dựng giao thức ensemble/OOF và kiểm chứng nó; không thêm bước này chỉ để tăng số người train. Ba fold và hai người test vẫn là nghiên cứu quy mô nhỏ.
 
@@ -132,32 +134,33 @@ Không xoay mọi bàn tay về một hướng một cách mặc định: hướ
 
 Mã `train_landmarks.py` thực hiện train, early stopping theo val loss, xuất FP32 và chọn threshold từ validation. Threshold tối đa hóa trung bình của tỷ lệ nhận đúng chữ hỗ trợ và tỷ lệ từ chối **tư thế tay ngoài phạm vi `__unknown__`**, không gộp `__no_hand__` vào mục tiêu. Nếu nhiều ngưỡng có cùng điểm, ưu tiên tỷ lệ nhận đúng chữ hỗ trợ, sau đó lấy ngưỡng cao nhất còn cùng chất lượng; tránh chọn từ chối hết khi có phương án đồng điểm nhận đúng nhiều hơn. Mẫu không có tay được đánh giá riêng; có trường hợp detector bắt nhầm tay nên không mặc định mọi mẫu âm đều có landmark null. Hai loại mẫu âm không phải hai lớp đầu ra được huấn luyện: classifier vẫn có 10 lớp; dữ liệu âm dùng cho hiệu chỉnh/tính chỉ số. Đây là mục tiêu kỹ thuật tự chọn, không phải xác suất tin cậy đã hiệu chuẩn. Mã chưa thực hiện thu camera, lọc thời gian hay đo latency Android.
 
-Chốt profile Python 3.12 ngay ngày 1; `.python-version` chỉ ghi lựa chọn, không tự cài interpreter và không chứng minh dependency đã tương thích. Không suy ra Python 3.14 chắc chắn không dùng được từ bytecode: cần kiểm tra wheel của từng phiên bản TensorFlow/LiteRT/Quantizer và chạy smoke test [R14]. Môi trường hiện tại chỉ có Python 3.14; chưa xác minh đầy đủ stack huấn luyện/chuyển đổi. Trong Linux có Python 3.12:
+Chốt profile Python 3.12 ngay ngày 1; `.python-version` ở thư mục gốc chỉ ghi lựa chọn, không tự cài interpreter và không chứng minh dependency đã tương thích. Không suy ra Python 3.14 chắc chắn không dùng được từ bytecode: cần kiểm tra wheel của từng phiên bản TensorFlow/LiteRT/Quantizer và chạy smoke test [R14]. Môi trường hiện tại chỉ có Python 3.14; chưa xác minh đầy đủ stack huấn luyện/chuyển đổi. Trong Linux có Python 3.12:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r research/requirements-quantize.txt
+python3 -m pip install -r ml/requirements-quantize.txt
 python3 -m pip check
 python3 -c "import tensorflow, numpy, sklearn; from ai_edge_litert.interpreter import Interpreter; import litert_quantizer"
 ```
 
-`requirements.txt` chứa gói huấn luyện; `requirements-eval.txt` thêm LiteRT; `requirements-quantize.txt` thêm Quantizer. Các dependency chưa khóa phiên bản vì chưa có môi trường đầy đủ đã xác minh; không coi chúng là lockfile. Chỉ lưu lockfile sau khi cài **đủ gói**, kiểm tra import, chạy mô hình nhỏ và chuyển đổi/evaluate thành công; khi thay gói phải cập nhật lại. Nếu resolver báo xung đột, tách môi trường train và quantize, lưu hai lockfile và kiểm chứng file TFLite trao đổi giữa chúng.
+`ml/requirements.txt` chứa gói huấn luyện; `ml/requirements-eval.txt` thêm LiteRT; `ml/requirements-quantize.txt` thêm Quantizer. Các dependency chưa khóa phiên bản vì chưa có môi trường đầy đủ đã xác minh; không coi chúng là lockfile. Chỉ lưu lockfile sau khi cài **đủ gói**, kiểm tra import, chạy mô hình nhỏ và chuyển đổi/evaluate thành công; khi thay gói phải cập nhật lại. Nếu resolver báo xung đột, tách môi trường train và quantize, lưu hai lockfile và kiểm chứng file TFLite trao đổi giữa chúng.
 
-Sao chép `splits.example.json` thành `splits.json`, đổi ID nếu cần trước khi huấn luyện. Sau khi có dữ liệu thật, chạy từ thư mục gốc:
+Sao chép `ml/configs/splits.example.json` thành `ml/configs/splits.json`, đổi ID nếu cần trước khi huấn luyện. Các lệnh bên dưới chạy từ thư mục gốc repository sau khi có dữ liệu thật:
 
 ```bash
-python3 research/train_landmarks.py train --data data/landmarks.jsonl --splits research/splits.json --out runs/E0_s42 --kind linear --features raw --seed 42
-python3 research/train_landmarks.py train --data data/landmarks.jsonl --splits research/splits.json --out runs/E1_s42 --kind linear --features normalized --seed 42
-python3 research/train_landmarks.py train --data data/landmarks.jsonl --splits research/splits.json --out runs/E2_s42 --kind mlp --features normalized --seed 42
+cp ml/configs/splits.example.json ml/configs/splits.json
+python3 -m ml.train_landmarks train --data data/landmarks.jsonl --splits ml/configs/splits.json --out runs/E0_s42 --kind linear --features raw --seed 42
+python3 -m ml.train_landmarks train --data data/landmarks.jsonl --splits ml/configs/splits.json --out runs/E1_s42 --kind linear --features normalized --seed 42
+python3 -m ml.train_landmarks train --data data/landmarks.jsonl --splits ml/configs/splits.json --out runs/E2_s42 --kind mlp --features normalized --seed 42
 ```
 
 Lặp với seed 43 và 44, dùng thư mục mới. So sánh trung bình và độ lệch chuẩn validation. Ba seed đo biến thiên khi train, không thay thế kiểm tra trên nhiều người. Chọn cấu hình trên validation, không thử tất cả mô hình lên test để chọn thắng cuộc.
 
-Vòng chọn kiến trúc chính chạy các lệnh tương tự nhưng dùng `--splits research/cv_splits/fold1.json` và thư mục `runs/cv/E0_f1_s42`; lặp fold1–3 và seed42–44 cho E0/E1/E2. Có 27 lượt fit nhỏ. Sau đó:
+Vòng chọn kiến trúc chính chạy các lệnh tương tự nhưng dùng `--splits ml/configs/cv_splits/fold1.json` và thư mục `runs/cv/E0_f1_s42`; lặp fold1–3 và seed42–44 cho E0/E1/E2. Có 27 lượt fit nhỏ. Sau đó:
 
 ```bash
-python3 research/summarize_runs.py runs/cv/* --out runs/cv_summary.json
+python3 -m ml.summarize_runs runs/cv/* --out runs/cv_summary.json
 ```
 
 Tool tổng hợp mean/std qua seed **trong từng fold**, rồi mô tả biến thiên qua trung bình fold; có cảnh báo thiếu seed. Không coi 9 điểm fold×seed là 9 người độc lập. File báo cáo riêng từng run đã có breakdown theo `signer_id` và `condition`. Ưu tiên cấu hình có macro-F1 ổn định qua người; khi chênh lệch nhỏ, dùng độ đơn giản và độ trễ đã đo làm tiêu chí phụ. Không chọn theo hàng đẹp nhất của một seed.
@@ -169,20 +172,20 @@ Công cụ từ chối trộn run khác tập người phát triển/test hoặc
 Trước khi khóa mô hình, kiểm tra TFLite trên validation. `evaluate` mặc định `--split val`; mở test phải ghi rõ `--split test`. Ví dụ E2:
 
 ```bash
-python3 research/train_landmarks.py evaluate --data data/landmarks.jsonl --splits research/splits.json --out runs/E2_s42 --split val --tflite runs/E2_s42/model_fp32.tflite --compare-keras --report runs/E2_s42/val_fp32.json
-python3 research/train_landmarks.py calibrate --data data/landmarks.jsonl --splits research/splits.json --out runs/E2_s42 --tflite runs/E2_s42/model_fp32.tflite --report runs/E2_s42/calibration_fp32.json
+python3 -m ml.train_landmarks evaluate --data data/landmarks.jsonl --splits ml/configs/splits.json --out runs/E2_s42 --split val --tflite runs/E2_s42/model_fp32.tflite --compare-keras --report runs/E2_s42/val_fp32.json
+python3 -m ml.train_landmarks calibrate --data data/landmarks.jsonl --splits ml/configs/splits.json --out runs/E2_s42 --tflite runs/E2_s42/model_fp32.tflite --report runs/E2_s42/calibration_fp32.json
 ```
 
 Sau khi cài đủ gói và đã chạy thành công train/conversion/evaluate trên validation, mới lưu môi trường đã xác minh:
 
 ```bash
-python3 -m pip freeze > research/environment.lock.txt
+python3 -m pip freeze > ml/environment.lock.txt
 ```
 
 `calibrate` chỉ chạy trên val, lưu threshold gắn SHA256 của đúng model. Với bản lượng tử hóa, lặp calibration cho file đó trước khi khóa; so output giữ cùng threshold để kiểm tra tương đương, rồi báo riêng chất lượng sau calibration. Sau ngày khóa cấu hình, ví dụ test:
 
 ```bash
-python3 research/train_landmarks.py evaluate --data data/landmarks.jsonl --splits research/splits.json --out runs/E2_s42 --split test --tflite runs/E2_s42/model_fp32.tflite --calibration runs/E2_s42/calibration_fp32.json --report runs/E2_s42/test_fp32.json
+python3 -m ml.train_landmarks evaluate --data data/landmarks.jsonl --splits ml/configs/splits.json --out runs/E2_s42 --split test --tflite runs/E2_s42/model_fp32.tflite --calibration runs/E2_s42/calibration_fp32.json --report runs/E2_s42/test_fp32.json
 ```
 
 Lệnh evaluation xuất thống kê trên mẫu cố định từng lượt, không thay thế test live. Starter evaluator chỉ nhận mô hình có float32 I/O. Nếu chuyển I/O sang int8 phải bổ sung lượng tử hóa input và giải lượng tử output theo metadata tensor.

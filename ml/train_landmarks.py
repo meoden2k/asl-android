@@ -1,4 +1,4 @@
-"""Train or evaluate isolated ASL handshape classifiers; see LO_TRINH.md.
+"""Train or evaluate isolated ASL handshape classifiers; see docs/roadmap.md.
 
 One JSONL record per independent trial, with landmarks at a fixed capture time.
 No accuracy or Android performance claims are made by this starter script.

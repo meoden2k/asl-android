@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-import train_landmarks as subject
-from summarize_runs import aggregate
+from ml import train_landmarks as subject
+from ml.summarize_runs import aggregate
 
 
 def scores(confidences):

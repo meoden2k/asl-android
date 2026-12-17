@@ -47,7 +47,7 @@ Dùng ảnh B và hình 21 điểm bàn tay đặt cạnh nhau để giải thí
 
 Dữ liệu học phải đi qua cùng cách lấy điểm và chuẩn hóa dự kiến dùng trên điện thoại. Mô hình cần được kiểm tra với người chưa xuất hiện khi huấn luyện.
 
-Khi chuyển sang Android, cần giữ ba thứ cùng nhau: **mô hình, quy tắc chuẩn bị đầu vào và thứ tự nhãn**. Ví dụ, mô hình trả điểm thứ hai nhưng app đọc sai danh sách nhãn thì vẫn hiện sai chữ dù phép tính của mô hình đúng.
+Khi chuyển sang Android, cần giữ ba thứ cùng nhau: **mô hình, quy tắc chuẩn bị đầu vào và cấu hình đầu ra (thứ tự nhãn, ngưỡng đã kiểm tra cho đúng model)**. Ví dụ, mô hình trả điểm thứ hai nhưng app đọc sai danh sách nhãn thì vẫn hiện sai chữ dù phép tính của mô hình đúng.
 
 Chỉ nhắc ngắn rằng học trực tiếp từ ảnh bằng CNN là một phương án khác. Bài nói dùng landmark để đi xuyên suốt một giải pháp; không mở thêm phần khảo sát nhiều kiến trúc và dataset.
 

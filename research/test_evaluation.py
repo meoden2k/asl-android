@@ -38,7 +38,7 @@ class EvaluationTests(unittest.TestCase):
                 {"label": "__unknown__", "signer_id": "P02", "condition": "dark"}]
         report = subject.grouped_report(rows, scores([.9, 0., .9]), np.array([True, False, True]), .5)
         self.assertEqual(report["known_accuracy_with_rejection"], .5)
-        self.assertEqual(report["by_signer_id"]["P02"]["known_detection_rate"], 0.)
+        self.assertEqual(report["by_signer_id"]["P02"]["known_valid_feature_rate"], 0.)
         self.assertIsNone(report["by_condition"]["dark"]["classifier_macro_f1_detected_only"])
         self.assertEqual(report["unsupported_gesture_false_accept_rate"], 1.)
 
@@ -64,7 +64,7 @@ class EvaluationTests(unittest.TestCase):
                 "features": "normalized", "threshold": .5}))
             p = (np.arange(63).reshape(21, 3) / 100).tolist()
             rows = [{"trial_id": name, "session_id": "S1", "signer_id": name,
-                     "label": "A", "width": 640, "height": 480, "landmarks": p}
+                     "label": "A", "condition": "plain", "width": 640, "height": 480, "landmarks": p}
                     for name in ["P01", "P02", "P03"]]
             (root / "data.jsonl").write_text("\n".join(map(json.dumps, rows)))
             base = ["train_landmarks.py", "evaluate", "--data", str(root / "data.jsonl"),
@@ -100,7 +100,8 @@ class EvaluationTests(unittest.TestCase):
                 directory = Path(temp) / str(seed)
                 directory.mkdir()
                 (directory / "config.json").write_text(json.dumps({"kind": "linear", "features": "raw",
-                    "seed": seed, "splits": {"val": ["P01", "P02"]}}))
+                    "seed": seed, "splits": {"train": ["P03", "P04"],
+                    "val": ["P01", "P02"], "test": ["P07", "P08"]}}))
                 (directory / "validation.json").write_text(json.dumps({"classifier_macro_f1_detected_only": value}))
                 paths.append(directory)
             result = aggregate(paths)
@@ -108,6 +109,112 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(fold["missing_expected_seeds"], [])
             self.assertAlmostEqual(fold["metrics_across_seeds"]["classifier_macro_f1_detected_only"]["mean"], .8)
             self.assertAlmostEqual(fold["metrics_across_seeds"]["classifier_macro_f1_detected_only"]["std"], .1)
+            self.assertFalse(result["configurations"][0]["complete"])
+
+    def test_confusion_matrix_has_ten_rows_and_rejection_column(self):
+        rows = [{"label": "A"}, {"label": "B"}]
+        report = subject.summarize(rows, scores([.9, .5]), np.ones(2, dtype=bool), .7)
+        matrix = np.asarray(report["known_confusion_with_reject_column"])
+        self.assertEqual(matrix.shape, (10, 11))
+        self.assertEqual(matrix[0, 0], 1)
+        self.assertEqual(matrix[1, 10], 1)
+        self.assertEqual(report["confusion_column_labels"][-1], "__reject__")
+
+    def test_landmark_presence_is_distinct_from_a_valid_feature_vector(self):
+        row = {"label": "A", "landmarks": np.zeros((21, 3)).tolist(), "width": 640, "height": 480}
+        self.assertIsNone(subject.feature(row, normalized=False))
+        probabilities, detected = subject.trial_probabilities([row],
+            lambda batch: self.fail("Degenerate features must not reach the predictor"), True)
+        report = subject.summarize([row], probabilities, detected, .7)
+        self.assertEqual(report["known_landmark_presence_rate"], 1.)
+        self.assertEqual(report["known_valid_feature_rate"], 0.)
+        self.assertEqual(report["known_accuracy_with_rejection"], 0.)
+
+    def test_negative_rate_is_named_separately_from_unknown_gestures(self):
+        rows = [{"label": "__unknown__"}, {"label": "__no_hand__"}]
+        report = subject.summarize(rows, scores([.9, 0.]), np.array([True, False]), .7)
+        self.assertEqual(report["negative_false_accept_rate"], .5)
+        self.assertEqual(report["unsupported_gesture_false_accept_rate"], 1.)
+        self.assertEqual(report["no_hand_false_accept_rate"], 0.)
+        self.assertNotIn("unknown_false_accept_rate", report)
+
+    def test_tied_threshold_objective_preserves_known_correct_rate(self):
+        rows = [{"label": "A"}, {"label": "__unknown__"}]
+        threshold, report = subject.choose_threshold(rows, scores([.6, .9]), np.ones(2, dtype=bool))
+        self.assertLessEqual(threshold, .6)
+        self.assertEqual(report["known_accuracy_with_rejection"], 1.)
+
+    def test_dimensions_and_threshold_must_be_finite(self):
+        p = (np.arange(63).reshape(21, 3) / 100).tolist()
+        for value in [0, -1, float("nan"), float("inf")]:
+            with self.subTest(width=value), self.assertRaises(ValueError):
+                subject.feature({"landmarks": p, "width": value, "height": 480})
+        for value in [-.1, 1.1, float("nan"), float("inf")]:
+            with self.subTest(threshold=value), self.assertRaises(ValueError):
+                subject.summarize([{"label": "A"}], scores([.9]), np.array([True]), value)
+
+    def test_split_schema_rejects_duplicate_overlapping_and_extra_groups(self):
+        valid = {"train": ["P01"], "val": ["P02"], "test": ["P03"]}
+        self.assertEqual(len(subject.validate_splits(valid)), 3)
+        invalid = [
+            {**valid, "train": ["P01", "P01"]},
+            {**valid, "val": ["P01"]},
+            {**valid, "extra": ["P04"]},
+            {**valid, "train": "P01"},
+        ]
+        for splits in invalid:
+            with self.subTest(splits=splits), self.assertRaises(ValueError):
+                subject.validate_splits(splits)
+
+    def test_predictor_cannot_broadcast_scores_or_return_invalid_values(self):
+        p = (np.arange(63).reshape(21, 3) / 100).tolist()
+        rows = [{"landmarks": p, "width": 640, "height": 480}] * 2
+        invalid = [scores([.9]), np.full((2, 10), np.nan), np.full((2, 10), 2.),
+                   np.zeros((2, 10))]
+        for values in invalid:
+            with self.subTest(shape=values.shape), self.assertRaises(ValueError):
+                subject.trial_probabilities(rows, lambda batch: values, True)
+
+    def test_load_rows_requires_explicit_detection_result_and_condition(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "data.jsonl"
+            row = {"trial_id": "t1", "session_id": "s1", "signer_id": "P01", "label": "A",
+                   "landmarks": None, "condition": "plain", "width": 640, "height": 480}
+            path.write_text(json.dumps(row))
+            self.assertEqual(len(subject.load_rows(path)), 1)
+            for missing in ["landmarks", "condition"]:
+                path.write_text(json.dumps({k: v for k, v in row.items() if k != missing}))
+                with self.subTest(missing=missing), self.assertRaises(ValueError):
+                    subject.load_rows(path)
+
+    def test_aggregation_rejects_different_development_pools(self):
+        with tempfile.TemporaryDirectory() as temp:
+            paths = []
+            for seed, train in [(42, ["P03", "P04"]), (43, ["P03", "P05"])]:
+                directory = Path(temp) / str(seed)
+                directory.mkdir()
+                (directory / "config.json").write_text(json.dumps({"kind": "linear", "features": "raw",
+                    "seed": seed, "splits": {"train": train, "val": ["P01", "P02"],
+                    "test": ["P07", "P08"]}}))
+                (directory / "validation.json").write_text(json.dumps({"classifier_macro_f1_detected_only": .8}))
+                paths.append(directory)
+            with self.assertRaisesRegex(ValueError, "different development/test"):
+                aggregate(paths)
+
+    def test_three_folds_with_three_seeds_are_marked_complete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            paths = []
+            development = {"P01", "P02", "P03", "P04", "P05", "P06"}
+            for fold, val in enumerate([["P01", "P02"], ["P03", "P04"], ["P05", "P06"]]):
+                for seed in [42, 43, 44]:
+                    directory = Path(temp) / f"{fold}_{seed}"
+                    directory.mkdir()
+                    splits = {"train": sorted(development - set(val)), "val": val, "test": ["P07", "P08"]}
+                    (directory / "config.json").write_text(json.dumps({"kind": "linear", "features": "raw",
+                        "seed": seed, "splits": splits}))
+                    (directory / "validation.json").write_text(json.dumps({"classifier_macro_f1_detected_only": .8}))
+                    paths.append(directory)
+            self.assertTrue(aggregate(paths)["configurations"][0]["complete"])
 
 
 if __name__ == "__main__":

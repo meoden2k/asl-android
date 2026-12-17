@@ -2,7 +2,7 @@
 
 Thời lượng: 21 ngày, 3 thành viên. Đây là kế hoạch thực nghiệm và mã khởi đầu; chưa có kết quả huấn luyện, dữ liệu thu thực tế hoặc phép đo điện thoại. Các số lượng mẫu và mục tiêu bên dưới là đề xuất, không phải kết quả đã đạt.
 
-Ngôn ngữ đã chọn: **Java cho ứng dụng Android, XML cho giao diện Views**; **Python cho xử lý dữ liệu, huấn luyện, chuyển đổi và đánh giá mô hình**. Các ví dụ tích hợp CameraX, MediaPipe và LiteRT được triển khai bằng Java.
+Ngôn ngữ đã chọn: **Java cho ứng dụng Android, XML cho giao diện Views**; **Python cho xử lý dữ liệu, huấn luyện, chuyển đổi và đánh giá mô hình**. Khi triển khai, các ví dụ tích hợp CameraX, MediaPipe và LiteRT sẽ viết bằng Java; repository hiện chưa có ứng dụng Android.
 
 Buổi sắp tới có thời lượng khoảng 20 phút, **chia sẻ kiến thức triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện ký hiệu**. Dùng [SEMINAR_KIEN_THUC_20_PHUT.md](SEMINAR_KIEN_THUC_20_PHUT.md) để trình bày hành trình từ mô hình đã học, chuyển đổi và tích hợp đến camera, suy luận và giao diện. Khái niệm được giải thích tại bước cần dùng, không tách thành chuỗi định nghĩa nhập môn. Lộ trình bên dưới là tài liệu triển khai đọc thêm; không cần đưa fold/seed, mã chạy và lịch thu mẫu vào bài nói chính. Không dùng kế hoạch như bằng chứng đã hoàn thành Android hoặc đã đạt chỉ tiêu.
 
@@ -48,7 +48,7 @@ Ngay ngày 1 cần điền vào nhật ký: tên máy/SoC, Android, camera trư�
 | Ngày | Thành viên A: dữ liệu/ML | Thành viên B: Android | Thành viên C: đánh giá/tái lập | Đầu ra bắt buộc |
 |---|---|---|---|---|
 | 1–2 | Chốt nhãn; pilot 2 người; đặt lịch người tham gia | Chốt máy/camera; MediaPipe; collector tối thiểu | Chốt Python/dependency profile, trial, metadata, split | Bản thu thử có JSONL đúng; quyết định khả thi |
-| 3–5 | Thu trước P01–P04, kiểm tra nhãn ngay trong ngày | Sửa collector qua pilot; đồng bộ camera/đặc trưng | Điều phối lịch; kiểm tra ID và dữ liệu xuất | Baseline dữ liệu sớm, không chờ đủ 960 lượt |
+| 3–5 | Thu P01–P04 và ít nhất phiên đầu P05/P06, kiểm tra nhãn ngay trong ngày | Sửa collector qua pilot; đồng bộ camera/đặc trưng | Điều phối lịch; kiểm tra ID và dữ liệu xuất | Có train và validation cho baseline sớm, không chờ đủ 960 lượt |
 | 6–7 | E0 và E1; thử MLP đầu tiên | Nạp một TFLite FP32 và hiện nhãn | Kiểm tra cùng một mẫu Python/Android | Baseline chạy từ camera đến nhãn trên máy thật |
 | 8–10 | Hoàn tất dữ liệu phát triển P01–P06; E0–E2 qua 3 fold/3 seed | Tích hợp trạng thái không có tay và ngưỡng | Tổng hợp theo người/bối cảnh/fold/seed | Chọn kiến trúc bằng dữ liệu phát triển |
 | 11–12 | Chạy lại thay đổi có lý do; khóa cấu hình | Sửa sai xoay/lật/toạ độ nếu còn; ổn định nhãn | Chốt threshold, thời gian ổn định, giao thức cuối | Mô hình và cấu hình cuối được khóa |
@@ -56,9 +56,9 @@ Ngay ngày 1 cần điền vào nhật ký: tên máy/SoC, Android, camera trư�
 | 16–18 | Không dùng test để huấn luyện lại | Chạy giao thức test và điều kiện đã chốt | Đánh giá người P07/P08; tổng hợp bảng cuối | Kết quả test, confusion matrix, log điện thoại |
 | 19–21 | Diễn giải kết quả và giới hạn | Hoàn thiện APK và demo | Báo cáo, biểu đồ, lệnh tái lập, soát kết luận | APK, mã nguồn, dữ liệu được phép chia sẻ, báo cáo, video |
 
-Nhóm tự phân công như trên; đây không phải yêu cầu dùng ba AI agent. Nếu cuối ngày 7 chưa chạy được TFLite trên điện thoại, tạm dừng mở rộng mô hình và hoàn thành luồng tối thiểu. Nếu chỉ huy động được ba người thu dữ liệu, dùng leave-one-person-out với ba fold để thăm dò; không diễn giải như đánh giá rộng trên cộng đồng người dùng ASL.
+Đây là phân công công việc cho nhóm ba thành viên, không quy định số người thuyết trình. Nếu cuối ngày 7 chưa chạy được TFLite trên điện thoại, tạm dừng mở rộng mô hình và hoàn thành luồng tối thiểu. Nếu chỉ huy động được ba người thu dữ liệu, dùng giao thức thăm dò train/val/test mỗi tập một người, sửa file split và bỏ vòng CV mẫu dành cho sáu người phát triển; không diễn giải như đánh giá rộng trên cộng đồng người dùng ASL.
 
-Collector tối thiểu: hiện chữ yêu cầu theo thứ tự xáo trộn → hướng dẫn đưa tay vào vùng nhìn → đếm ngược → lấy mẫu đúng mốc → xác nhận đã ghi một trial và lý do không bắt được tay → yêu cầu hạ tay. Xuất JSONL và kiểm tra 20 trial trước khi thu hàng loạt. A và C tổ chức thu mẫu; B phụ trách công cụ, không gánh toàn bộ việc thu. Thu P05/P06 và phiên còn lại trong ngày 6–9; P07/P08 được thu theo giao thức đã khóa, giữ kín kết quả đến ngày 16. Nếu thiếu thời gian, cắt augmentation/xy/GPU, giữ pipeline và đánh giá đúng.
+Collector tối thiểu: hiện chữ yêu cầu theo thứ tự xáo trộn → hướng dẫn đưa tay vào vùng nhìn → đếm ngược → lấy mẫu đúng mốc → xác nhận đã ghi một trial và lý do không bắt được tay → yêu cầu hạ tay. Xuất JSONL và kiểm tra 20 trial trước khi thu hàng loạt. A và C tổ chức thu mẫu; B phụ trách công cụ, không gánh toàn bộ việc thu. Hoàn tất các phiên còn lại trong ngày 6–9; baseline sớm dùng dữ liệu phát triển hiện có, không được dùng P07/P08 để bù validation. P07/P08 được thu theo giao thức đã khóa, giữ kín kết quả đến ngày 16. Nếu thiếu thời gian, cắt augmentation/xy/GPU, giữ pipeline và đánh giá đúng.
 
 **4. Pilot ngày 1–2: công đoạn phải làm trước khi chọn mô hình**
 
@@ -86,6 +86,8 @@ Mỗi dòng `landmarks.jsonl` cần có:
 
 Trong mẫu thật, thay `null` bằng danh sách **21 bộ [x,y,z] chuẩn hóa từ MediaPipe**; width/height phải là kích thước của chính ảnh đúng chiều mà MediaPipe nhận. Dùng `__unknown__` cho tư thế ngoài 10 nhãn, `__no_hand__` khi không có tay. Ví dụ trên minh họa trường hợp không bắt được landmark, không phải dữ liệu có thể huấn luyện.
 
+`landmarks` phải được ghi rõ, kể cả khi bằng `null`; thiếu trường này không được coi là lỗi phát hiện tay. `condition` bắt buộc có để tách kết quả theo bối cảnh. Kích thước ảnh phải hữu hạn và dương. Mã kiểm tra các điều kiện này trước khi chạy mô hình. Ghi tọa độ ảnh do MediaPipe trả về vào JSONL; phép chuẩn hóa theo cổ tay/kích thước được thực hiện trong `feature()`, không làm trước lần nữa ở file dữ liệu.
+
 Quy ước một tay phải cho bản đầu, cùng chính sách xoay/lật ở train và Android. Preview có thể phản chiếu, nhưng ảnh vào mô hình và hệ tọa độ đặc trưng phải được kiểm chứng riêng. Không suy ra rằng trái/phải của preview chính là trái/phải của tensor.
 
 Chia theo người từ trước [R8], dùng P01–P06 làm tập phát triển và giữ P07/P08 cho test cuối:
@@ -110,6 +112,8 @@ Tư thế ngoài phạm vi nên đa dạng và không trùng hình dạng đư�
 
 E0: tuyến tính softmax trên 63 tọa độ chưa trừ tâm/chia tỷ lệ (có sửa tỷ lệ khung ảnh). E1: cùng mô hình, thêm trừ cổ tay và chia kích thước bàn tay. E2: cùng đặc trưng E1, MLP 63→64 ReLU→32 ReLU→10 softmax. Nhờ vậy E0/E1 tách tác dụng chuẩn hóa; E1/E2 tách tác dụng phi tuyến.
 
+Mẫu không có landmark hoặc có khoảng cách 0→9 suy biến bị loại khỏi đầu vào classifier ở cả E0/E1/E2, đồng thời vẫn tính thất bại trong chỉ số toàn hệ thống. Không để các baseline khác nhau chỉ vì xử lý mẫu hỏng khác nhau.
+
 Chuẩn hóa dùng điểm 0 làm gốc và khoảng cách 0→9 làm thước đo. Với landmark ảnh, y chuẩn hóa theo chiều cao nhưng x/z theo chiều rộng; cần đưa chúng về cùng tỷ lệ trước khi tính khoảng cách [R3].
 
 ```python
@@ -126,7 +130,7 @@ else:
 
 Không xoay mọi bàn tay về một hướng một cách mặc định: hướng bàn tay có thể là thông tin phân biệt. Độ sâu z là ước lượng; nếu nghi ngờ nhiễu, so sánh đặc trưng xy với xyz trên validation trước khi kết luận.
 
-Mã `train_landmarks.py` thực hiện train, early stopping theo val loss, xuất FP32 và chọn threshold từ validation. Threshold tối đa hóa trung bình của tỷ lệ nhận đúng chữ hỗ trợ và tỷ lệ từ chối **tư thế tay ngoài phạm vi `__unknown__`**, không gộp `__no_hand__` vào mục tiêu. Mẫu không có tay được đánh giá riêng; có trường hợp detector bắt nhầm tay nên không mặc định mọi mẫu âm đều có landmark null. Đây là mục tiêu kỹ thuật tự chọn, không phải xác suất tin cậy đã hiệu chuẩn. Mã chưa thực hiện thu camera, lọc thời gian hay đo latency Android.
+Mã `train_landmarks.py` thực hiện train, early stopping theo val loss, xuất FP32 và chọn threshold từ validation. Threshold tối đa hóa trung bình của tỷ lệ nhận đúng chữ hỗ trợ và tỷ lệ từ chối **tư thế tay ngoài phạm vi `__unknown__`**, không gộp `__no_hand__` vào mục tiêu. Nếu nhiều ngưỡng có cùng điểm, ưu tiên tỷ lệ nhận đúng chữ hỗ trợ, sau đó lấy ngưỡng cao nhất còn cùng chất lượng; tránh chọn từ chối hết khi có phương án đồng điểm nhận đúng nhiều hơn. Mẫu không có tay được đánh giá riêng; có trường hợp detector bắt nhầm tay nên không mặc định mọi mẫu âm đều có landmark null. Hai loại mẫu âm không phải hai lớp đầu ra được huấn luyện: classifier vẫn có 10 lớp; dữ liệu âm dùng cho hiệu chỉnh/tính chỉ số. Đây là mục tiêu kỹ thuật tự chọn, không phải xác suất tin cậy đã hiệu chuẩn. Mã chưa thực hiện thu camera, lọc thời gian hay đo latency Android.
 
 Chốt profile Python 3.12 ngay ngày 1; `.python-version` chỉ ghi lựa chọn, không tự cài interpreter và không chứng minh dependency đã tương thích. Không suy ra Python 3.14 chắc chắn không dùng được từ bytecode: cần kiểm tra wheel của từng phiên bản TensorFlow/LiteRT/Quantizer và chạy smoke test [R14]. Môi trường hiện tại chỉ có Python 3.14; chưa xác minh đầy đủ stack huấn luyện/chuyển đổi. Trong Linux có Python 3.12:
 
@@ -136,7 +140,6 @@ source .venv/bin/activate
 python3 -m pip install -r research/requirements-quantize.txt
 python3 -m pip check
 python3 -c "import tensorflow, numpy, sklearn; from ai_edge_litert.interpreter import Interpreter; import litert_quantizer"
-python3 -m pip freeze > research/environment.lock.txt
 ```
 
 `requirements.txt` chứa gói huấn luyện; `requirements-eval.txt` thêm LiteRT; `requirements-quantize.txt` thêm Quantizer. Các dependency chưa khóa phiên bản vì chưa có môi trường đầy đủ đã xác minh; không coi chúng là lockfile. Chỉ lưu lockfile sau khi cài **đủ gói**, kiểm tra import, chạy mô hình nhỏ và chuyển đổi/evaluate thành công; khi thay gói phải cập nhật lại. Nếu resolver báo xung đột, tách môi trường train và quantize, lưu hai lockfile và kiểm chứng file TFLite trao đổi giữa chúng.
@@ -159,6 +162,8 @@ python3 research/summarize_runs.py runs/cv/* --out runs/cv_summary.json
 
 Tool tổng hợp mean/std qua seed **trong từng fold**, rồi mô tả biến thiên qua trung bình fold; có cảnh báo thiếu seed. Không coi 9 điểm fold×seed là 9 người độc lập. File báo cáo riêng từng run đã có breakdown theo `signer_id` và `condition`. Ưu tiên cấu hình có macro-F1 ổn định qua người; khi chênh lệch nhỏ, dùng độ đơn giản và độ trễ đã đo làm tiêu chí phụ. Không chọn theo hàng đẹp nhất của một seed.
 
+Công cụ từ chối trộn run khác tập người phát triển/test hoặc khác split trong cùng fold. Trường `complete` chỉ là `true` khi đủ ba fold bao phủ từng người phát triển một lần và đủ seed 42/43/44 trong mỗi fold. Chỉ so sánh cấu hình khi đã kiểm tra tình trạng đầy đủ; số trung bình của dữ liệu thiếu chỉ dùng để theo dõi tiến độ.
+
 Đầu ra mỗi lần chạy: `model.keras`, `saved_model/`, `model_fp32.tflite`, `config.json`, `history.json`, `validation.json`. Bảng `LABELS` trong mã chính là thứ tự output; lưu nó cùng asset Android. Input chuẩn là float32 `[1,63]`; output float32 `[1,10]`. Các lớp có nhiều lượt không bắt được landmark cần báo cáo riêng.
 
 Trước khi khóa mô hình, kiểm tra TFLite trên validation. `evaluate` mặc định `--split val`; mở test phải ghi rõ `--split test`. Ví dụ E2:
@@ -166,6 +171,12 @@ Trước khi khóa mô hình, kiểm tra TFLite trên validation. `evaluate` m�
 ```bash
 python3 research/train_landmarks.py evaluate --data data/landmarks.jsonl --splits research/splits.json --out runs/E2_s42 --split val --tflite runs/E2_s42/model_fp32.tflite --compare-keras --report runs/E2_s42/val_fp32.json
 python3 research/train_landmarks.py calibrate --data data/landmarks.jsonl --splits research/splits.json --out runs/E2_s42 --tflite runs/E2_s42/model_fp32.tflite --report runs/E2_s42/calibration_fp32.json
+```
+
+Sau khi cài đủ gói và đã chạy thành công train/conversion/evaluate trên validation, mới lưu môi trường đã xác minh:
+
+```bash
+python3 -m pip freeze > research/environment.lock.txt
 ```
 
 `calibrate` chỉ chạy trên val, lưu threshold gắn SHA256 của đúng model. Với bản lượng tử hóa, lặp calibration cho file đó trước khi khóa; so output giữ cùng threshold để kiểm tra tương đương, rồi báo riêng chất lượng sau calibration. Sau ngày khóa cấu hình, ví dụ test:
@@ -206,8 +217,8 @@ Với I/O int8, dùng `q = clip(round(x / scale) + zero_point)` và `x = (q - ze
    Chốt camera sau cho bản đầu. Kiểm tra metadata handedness bằng tay phải/trái đã biết và ảnh gốc/phản chiếu. Theo tài liệu hiện tại, phản chiếu ảnh đầu vào làm đảo nhãn handedness [R3]. Handedness vẫn có thể dự đoán sai; chỉ bật chặn tay trái khi đã kiểm chứng quy ước trên thiết bị. Không tự lật x theo nhãn mà chưa kiểm thử toàn pipeline; chuyển sang camera trước là một thay đổi cấu hình cần xác minh.
 4. Ban đầu dùng chế độ xử lý đơn giản. Khi sang live stream phải dùng timestamp tăng đơn điệu, đồng bộ callback và bỏ kết quả lỗi thời; đo theo frame ID.
 5. Chọn đúng một bàn tay theo phạm vi, tạo vector bằng cùng công thức Python. Không có tay hoặc vector lỗi: hiển thị chưa có tay/không đủ dữ liệu, xóa lịch sử cũ.
-6. Đóng gói Hand Landmarker `.task`, classifier `.tflite` và `config.json` vào asset. Tích hợp `HandLandmarker` theo ví dụ Android Java [R3]. Khởi tạo runtime một lần; tái sử dụng buffer; chạy classifier trên worker thread. Đóng model, buffer và executor khi không còn dùng.
-7. Map `argmax` theo đúng `config.labels`. Nếu dưới `config.threshold`, trả chưa nhận diện. Ngưỡng phải được chốt trên validation và xác minh lại sau đổi định dạng mô hình.
+6. Đóng gói Hand Landmarker `.task`, classifier `.tflite` và metadata vào asset. Tích hợp `HandLandmarker` theo ví dụ Android Java [R3]. Khởi tạo runtime một lần; tái sử dụng buffer; chạy classifier trên worker thread. Đóng model/buffer và dừng executor khi không còn dùng.
+7. Map `argmax` theo đúng `config.labels`, dùng đặc trưng theo `config.features`. Với bản Keras, `config.threshold` là ngưỡng gốc; với file `.tflite` đã calibration riêng, nạp thêm file `calibration_*.json` và dùng `threshold` trong file đó sau khi kiểm tra SHA256 khớp model. Không mặc định lấy ngưỡng Keras cho model lượng tử hóa. Dưới ngưỡng thì trả chưa nhận diện; ngưỡng phải chốt trên validation trước test.
 8. Lọc thời gian bằng giữ nhãn nhất quán trong khoảng 150–300 ms, chọn trên validation. Dùng thời gian thay vì đúng N frame khi FPS thay đổi. Reset khi mất tay, nhãn không đạt ngưỡng hoặc session đổi.
 9. Log thời gian bằng clock đơn điệu. Không đưa nhãn cũ lên giao diện sau khi tay đã rời khung hình. Test chuyển tư thế A→B và tay vào/ra khung hình.
 10. Sau CPU baseline, chỉ thêm GPU/NPU nếu đo cho thấy cần; nếu runtime/delegate không hỗ trợ model hoặc chậm hơn, giữ CPU.
@@ -218,15 +229,16 @@ Với I/O int8, dùng `q = clip(round(x / scale) + zero_point)` và `x = (q - ze
 
 Phân biệt:
 
-- **Classifier macro-F1:** trung bình F1 của 10 lớp, trên các trial có landmark hợp lệ. Kèm confusion matrix; không dùng chỉ số này làm độ chính xác toàn ứng dụng.
-- **Tỷ lệ bắt được tay:** số trial chữ hỗ trợ có landmark / toàn bộ trial chữ hỗ trợ.
+- **Classifier macro-F1:** trung bình F1 cố định của 10 lớp, trên các trial có vector đặc trưng hợp lệ. Breakdown theo người/condition cũng dùng 10 lớp; khi một bối cảnh thiếu lớp thì F1 có thể thấp dù các mẫu còn lại nhận đúng. Đọc cùng `classifier_class_support_detected_only` và không so các bối cảnh có tập lớp khác nhau chỉ bằng F1. Kèm confusion matrix; không dùng chỉ số này làm độ chính xác toàn ứng dụng.
+- **Tỷ lệ có điểm tay:** `known_landmark_presence_rate`, số trial chữ hỗ trợ có landmark / toàn bộ trial chữ hỗ trợ.
+- **Tỷ lệ tạo được đầu vào hợp lệ:** `known_valid_feature_rate`, số trial chữ hỗ trợ có vector dùng được / toàn bộ trial chữ hỗ trợ. Có thể có landmark nhưng chuẩn hóa thất bại do kích thước tay suy biến. Tên cũ `known_detection_rate` đã được thay để không nhầm hai giai đoạn.
 - **Tỷ lệ nhận đúng có từ chối:** số trial chữ hỗ trợ trả đúng / toàn bộ trial chữ hỗ trợ; lượt không có landmark và bị từ chối tính thất bại.
 - **Coverage:** số trial chữ hỗ trợ được hệ thống chấp nhận / toàn bộ trial chữ hỗ trợ.
 - **Selective accuracy:** số được nhận đúng / số trial chữ hỗ trợ được chấp nhận. Luôn báo cùng coverage để tránh đẹp số do từ chối gần hết.
-- **False accept với lượt âm:** số trial ngoài phạm vi hoặc không có tay bị trả một chữ hỗ trợ / toàn bộ trial âm. Tách thêm hai loại âm trong báo cáo cuối.
+- **False accept với lượt âm:** `negative_false_accept_rate` gộp mọi lượt âm. Hai chỉ số riêng là `unsupported_gesture_false_accept_rate` và `no_hand_false_accept_rate`; dùng chỉ số tư thế ngoài phạm vi khi chọn threshold. Tên cũ `unknown_false_accept_rate` đã bỏ vì dễ nhầm hai loại âm.
 - **Trial live thành công:** sau tín hiệu giữ tư thế, app trả đúng nhãn ổn định trong giới hạn thời gian đã chốt, không lặp sai trong khoảng giữ. Định nghĩa trước ngày test, giữ mọi lượt thất bại.
 
-Starter script tính các chỉ số theo một mẫu cố định/trial và xuất confusion matrix với cột từ chối. Test live phải thực hiện bằng app; không dùng kết quả script để tuyên bố ổn định giao diện.
+Starter script tính các chỉ số theo một mẫu cố định/trial và xuất confusion matrix **10 hàng × 11 cột**: 10 nhãn dự đoán và cột cuối `__reject__`. Tên hàng/cột được ghi trong báo cáo. Nhóm chỉ có lượt âm vẫn xuất được các chỉ số âm; chỉ số không có mẫu số trả `null`. Test live phải thực hiện bằng app; không dùng kết quả script để tuyên bố ổn định giao diện.
 
 Đo tốc độ: warm-up 30 lượt rồi ghi ít nhất 300 lượt xử lý; báo p50/p95. Đo riêng preprocessing, MediaPipe, classifier, hậu xử lý; đo tổng theo frame ID để bao gồm chờ callback/UI. Với live stream có xử lý chồng lấn, không lấy tổng trung bình từng công đoạn làm latency tổng. Dùng clock nhất quán; không trừ sensor timestamp với wall-clock tùy tiện.
 
@@ -260,7 +272,7 @@ Nếu không cải thiện, vẫn kết luận được rằng trong cấu hình
 
 Giới hạn bắt buộc: tập 10 chữ tĩnh; số người ít và trình độ ASL; chỉ tay/camera đã thử; các bối cảnh đã đo; pretrained MediaPipe; khả năng phân biệt ký hiệu lạ hữu hạn; không suy rộng sang dịch câu hay hỗ trợ cộng đồng chưa được kiểm chứng.
 
-Sản phẩm nộp: APK chạy offline, source Android + ML, dataset manifest/split và điều kiện sử dụng, model assets + label map, file môi trường, bảng E0–E3, confusion matrix, biểu đồ latency, video có cả tình huống lỗi và hướng dẫn tái lập.
+Sản phẩm nộp: APK suy luận offline khi model/runtime đã sẵn có, source Android + ML, dataset manifest/split và điều kiện sử dụng, model assets + label map/ngưỡng đúng phiên bản, file môi trường, bảng E0–E3, confusion matrix, biểu đồ latency, video có cả tình huống lỗi và hướng dẫn tái lập. Nếu yêu cầu cài mới rồi chạy ngay không có mạng, cần đóng gói runtime/model phù hợp và kiểm tra lần mở đầu ở chế độ máy bay; không mặc định runtime qua Play services luôn có sẵn.
 
 **12. Tài liệu tham khảo và vị trí áp dụng**
 

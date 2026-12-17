@@ -23,6 +23,7 @@ Phạm vi đề xuất: 10 chữ cái ASL tĩnh **A, B, C, D, F, I, L, O, V, Y**
 - [Lộ trình nghiên cứu](research/LO_TRINH.md): dữ liệu, baseline, các phép so sánh và hướng triển khai.
 - [Kiến thức nền và phụ lục](research/SEMINAR_KIEN_THUC_MO_RONG.md).
 - [Phạm vi kiểm tra mã](research/VERIFICATION.md).
+- [Kết quả rà soát repository](research/REVIEW.md).
 
 ## Mã khởi đầu
 
@@ -35,6 +36,8 @@ Phạm vi đề xuất: 10 chữ cái ASL tĩnh **A, B, C, D, F, I, L, O, V, Y**
 | `research/results.template.csv` | Mẫu ghi kết quả thực nghiệm |
 
 Mỗi dòng dữ liệu JSONL tương ứng một lượt tạo tư thế độc lập. Schema và các lệnh huấn luyện nằm trong [lộ trình](research/LO_TRINH.md). Không đưa dữ liệu cá nhân, model tải ngoài hoặc dữ liệu chưa được phép chia sẻ vào repository.
+
+Classifier có 10 nhãn chữ. `__unknown__` và `__no_hand__` là nhãn đánh giá/hiệu chỉnh, không phải hai lớp bổ sung trong mô hình. Mỗi lượt cần ghi rõ `condition` và trường `landmarks`; dùng `null` khi không tạo được điểm tay. Dùng calibration gắn đúng file `.tflite` khi đưa ngưỡng nhận diện sang Android.
 
 ## Chạy kiểm thử logic đánh giá
 

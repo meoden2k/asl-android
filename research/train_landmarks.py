@@ -16,23 +16,24 @@ NEGATIVES = {"__unknown__", "__no_hand__"}
 
 
 def feature(row, normalized=True):
+    w, h = float(row["width"]), float(row["height"])
+    if not np.isfinite([w, h]).all() or min(w, h) <= 0:
+        raise ValueError("Image dimensions must be finite and positive")
     points = row.get("landmarks")
     if points is None:
         return None
     p = np.asarray(points, dtype=np.float32)
     if p.shape != (21, 3) or not np.isfinite(p).all():
         raise ValueError("Expected finite landmarks with shape [21,3]")
-    w, h = float(row["width"]), float(row["height"])
-    if min(w, h) <= 0:
-        raise ValueError("Image dimensions must be positive")
     # Same pixel scale on all axes. Keep orientation information.
     p = p * np.asarray([1., h / w, 1.], dtype=np.float32)
+    centered = p - p[0]
+    scale = float(np.linalg.norm(centered[9]))
+    # Reject the same unusable trials in raw and normalized baselines.
+    if scale < 1e-6:
+        return None
     if normalized:
-        p = p - p[0]
-        scale = float(np.linalg.norm(p[9]))
-        if scale < 1e-6:
-            return None
-        p = p / scale
+        p = centered / scale
     return p.reshape(63).astype(np.float32)
 
 
@@ -45,9 +46,32 @@ def load_rows(path):
         if row["label"] not in set(LABELS) | NEGATIVES:
             raise ValueError(f"Unsupported label: {row['label']}")
         for key in ("signer_id", "session_id", "trial_id"):
-            if not row.get(key):
+            if not isinstance(row.get(key), str) or not row[key].strip():
                 raise ValueError(f"Missing {key}")
+        if "landmarks" not in row:
+            raise ValueError("landmarks must be explicit; use null for detection failure")
+        if not isinstance(row.get("condition"), str) or not row["condition"].strip():
+            raise ValueError("Every trial needs a condition for the evaluation breakdown")
+        feature(row)
     return rows
+
+
+def validate_splits(splits):
+    names = ("train", "val", "test")
+    if not isinstance(splits, dict) or set(splits) != set(names):
+        raise ValueError("Split file must contain exactly train, val and test")
+    groups = []
+    for name in names:
+        signers = splits[name]
+        if (not isinstance(signers, list) or not signers or
+                any(not isinstance(s, str) or not s.strip() for s in signers)):
+            raise ValueError("Each split must be a nonempty list of signer IDs")
+        if len(set(signers)) != len(signers):
+            raise ValueError("Duplicate signer ID in split")
+        groups.append(set(signers))
+    if any(groups[i] & groups[j] for i in range(3) for j in range(i)):
+        raise ValueError("Signer lists must be disjoint")
+    return groups
 
 
 def classifier_data(rows, normalized):
@@ -67,13 +91,23 @@ def trial_probabilities(rows, predictor, normalized):
     indices = [i for i, x in enumerate(features) if x is not None]
     probabilities = np.zeros((len(rows), len(LABELS)), dtype=np.float32)
     if indices:
-        probabilities[indices] = predictor(np.stack([features[i] for i in indices]))
+        predicted = np.asarray(predictor(np.stack([features[i] for i in indices])), dtype=np.float32)
+        if predicted.shape != (len(indices), len(LABELS)):
+            raise ValueError("Predictor must return one row of ten scores per detected trial")
+        if not np.isfinite(predicted).all():
+            raise ValueError("Predictor returned non-finite scores")
+        if ((predicted < 0).any() or (predicted > 1).any() or
+                not np.allclose(predicted.sum(axis=1), 1., atol=.02, rtol=0)):
+            raise ValueError("Predictor must return softmax scores, not logits")
+        probabilities[indices] = predicted
     return probabilities, np.asarray([x is not None for x in features])
 
 
 def summarize(rows, probabilities, detected, threshold):
     if not rows:
         raise ValueError("Cannot evaluate an empty partition")
+    if not np.isfinite(threshold) or not 0. <= threshold <= 1.:
+        raise ValueError("Threshold must be finite and between zero and one")
     known = np.asarray([r["label"] in LABELS for r in rows])
     truth = np.asarray([LABELS.index(r["label"]) if r["label"] in LABELS else -1 for r in rows])
     predicted = np.argmax(probabilities, axis=1)
@@ -83,24 +117,33 @@ def summarize(rows, probabilities, detected, threshold):
     selective = known & accepted
     unknown_gesture = np.asarray([r["label"] == "__unknown__" for r in rows])
     no_hand = np.asarray([r["label"] == "__no_hand__" for r in rows])
+    landmarks_present = np.asarray([r.get("landmarks") is not None for r in rows])
     rejected_predictions = np.where(accepted, predicted, len(LABELS))
+    matrix = np.zeros((len(LABELS), len(LABELS) + 1), dtype=np.int64)
+    if known.any():
+        matrix = confusion_matrix(truth[known], rejected_predictions[known],
+            labels=list(range(len(LABELS) + 1)))[:len(LABELS), :]
     def rate(num, den):
         return float(num / den) if den else None
     return {
         "trials": len(rows), "known_trials": int(known.sum()),
-        "known_detection_rate": rate((known & detected).sum(), known.sum()),
+        "known_landmark_presence_rate": rate((known & landmarks_present).sum(), known.sum()),
+        "known_valid_feature_rate": rate((known & detected).sum(), known.sum()),
         "known_accuracy_with_rejection": rate(correct.sum(), known.sum()),
         "known_coverage": rate(selective.sum(), known.sum()),
         "known_selective_accuracy": rate(correct.sum(), selective.sum()),
-        "unknown_false_accept_rate": rate((~known & accepted).sum(), (~known).sum()),
+        "negative_false_accept_rate": rate((~known & accepted).sum(), (~known).sum()),
         "unsupported_gesture_false_accept_rate": rate((unknown_gesture & accepted).sum(), unknown_gesture.sum()),
         "no_hand_false_accept_rate": rate((no_hand & accepted).sum(), no_hand.sum()),
         "classifier_macro_f1_detected_only": float(f1_score(
             truth[offline], predicted[offline], labels=list(range(len(LABELS))),
             average="macro", zero_division=0)) if offline.any() else None,
-        "known_confusion_with_reject_column": confusion_matrix(
-            truth[known], rejected_predictions[known],
-            labels=list(range(len(LABELS) + 1))).tolist(),
+        "classifier_class_support_detected_only": {
+            label: int((offline & (truth == i)).sum()) for i, label in enumerate(LABELS)},
+        "classifier_macro_f1_label_count": len(LABELS),
+        "confusion_row_labels": LABELS,
+        "confusion_column_labels": LABELS + ["__reject__"],
+        "known_confusion_with_reject_column": matrix.tolist(),
     }
 
 
@@ -116,7 +159,8 @@ def choose_threshold(rows, probabilities, detected):
         score = (report["known_accuracy_with_rejection"] +
                  1. - report["unsupported_gesture_false_accept_rate"]) / 2.
         candidates.append((score, float(threshold), report))
-    _, threshold, report = max(candidates, key=lambda entry: (entry[0], entry[1]))
+    _, threshold, report = max(candidates, key=lambda entry: (
+        entry[0], entry[2]["known_accuracy_with_rejection"], entry[1]))
     return threshold, report
 
 
@@ -196,9 +240,7 @@ def main():
         parser.error("calibrate cannot consume another calibration file")
     out = Path(args.out)
     splits = json.loads(Path(args.splits).read_text())
-    groups = [set(splits[k]) for k in ("train", "val", "test")]
-    if any(not s for s in groups) or any(groups[i] & groups[j] for i in range(3) for j in range(i)):
-        raise ValueError("Signer lists must be nonempty and disjoint")
+    groups = validate_splits(splits)
     rows = load_rows(args.data)
     if {r["signer_id"] for r in rows} - set.union(*groups):
         raise ValueError("Every signer must have an explicit split")
@@ -236,7 +278,7 @@ def main():
         (out / "model_fp32.tflite").write_bytes(converter.convert())
         config = {"kind": args.kind, "features": args.features, "seed": args.seed,
                   "labels": LABELS, "threshold": threshold, "splits": splits,
-                  "threshold_objective": "equal weight known correct rate and unsupported-gesture rejection; excludes no-hand"}
+                  "threshold_objective": "equal weight known correct rate and unsupported-gesture rejection; excludes no-hand; ties preserve known correct rate"}
         (out / "config.json").write_text(json.dumps(config, indent=2))
         (out / "history.json").write_text(json.dumps(history.history, indent=2))
         (out / "validation.json").write_text(json.dumps(report, indent=2))

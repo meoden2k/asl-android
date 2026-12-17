@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" role="img" aria-labelledby="title desc">
+<title id="title">Điểm mô hình giả định và ngưỡng quyết định</title>
+<desc id="desc">Biểu đồ minh họa, không phải kết quả thực nghiệm. Ngưỡng là 0,70. Chưa nhận diện: điểm cao nhất 0,45 &lt; 0,70. Điểm mô hình không bảo đảm xác suất đúng.</desc>
+<rect width="1100" height="440" rx="16" fill="#ffffff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#172337">
+<text x="28" y="42" font-size="25" font-weight="bold">Điểm mô hình và ngưỡng quyết định</text>
+<text x="28" y="72" font-size="17" fill="#536076">Số liệu và ngưỡng giả định, dùng để minh họa</text>
+<text x="768.0" y="110" text-anchor="middle" font-size="18" fill="#a64b00">Ngưỡng 0,70</text>
+<text x="28" y="160" font-size="21">B</text>
+<rect x="320" y="135" width="640" height="36" rx="4" fill="#edf1f7"/>
+<rect x="320" y="135" width="288.0" height="36" rx="4" fill="#2563eb"/>
+<text x="982" y="160" font-size="21">0,45</text>
+<text x="28" y="230" font-size="21">D</text>
+<rect x="320" y="205" width="640" height="36" rx="4" fill="#edf1f7"/>
+<rect x="320" y="205" width="224.0" height="36" rx="4" fill="#64748b"/>
+<text x="982" y="230" font-size="21">0,35</text>
+<text x="28" y="300" font-size="21">Các nhãn còn lại (tổng)</text>
+<rect x="320" y="275" width="640" height="36" rx="4" fill="#edf1f7"/>
+<rect x="320" y="275" width="128.0" height="36" rx="4" fill="#a4afbf"/>
+<text x="982" y="300" font-size="21">0,20</text>
+<line x1="768.0" y1="120" x2="768.0" y2="321" stroke="#c45b00" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="320" y="343" text-anchor="middle" font-size="16" fill="#536076">0</text>
+<text x="480.0" y="343" text-anchor="middle" font-size="16" fill="#536076">0,25</text>
+<text x="640.0" y="343" text-anchor="middle" font-size="16" fill="#536076">0,5</text>
+<text x="800.0" y="343" text-anchor="middle" font-size="16" fill="#536076">0,75</text>
+<text x="960" y="343" text-anchor="middle" font-size="16" fill="#536076">1</text>
+<text x="28" y="382" font-size="22" font-weight="bold" fill="#8a4b0f">Chưa nhận diện: điểm cao nhất 0,45 &lt; 0,70</text>
+<text x="28" y="414" font-size="16" fill="#536076">Thanh tổng gộp không phải một lớp. Điểm mô hình không bảo đảm xác suất đúng.</text></g></svg>

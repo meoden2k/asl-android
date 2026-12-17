@@ -1,0 +1,29 @@
+experiment,fold,seed,features,classifier,model_format,validation_macro_f1,validation_unsupported_gesture_false_accept_rate,test_macro_f1_detected_only,test_known_accuracy_with_rejection,test_known_coverage,test_unsupported_gesture_false_accept_rate,test_no_hand_false_accept_rate,model_file_bytes,total_model_asset_bytes,apk_bytes,device,android_version,runtime_version,accelerator,threads,landmarker_p50_ms,landmarker_p95_ms,classifier_p50_ms,classifier_p95_ms,pipeline_p50_ms,pipeline_p95_ms,stable_label_p95_ms,notes
+E0,1,42,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,1,42,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,1,42,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,1,43,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,1,43,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,1,43,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,1,44,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,1,44,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,1,44,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,2,42,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,2,42,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,2,42,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,2,43,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,2,43,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,2,43,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,2,44,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,2,44,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,2,44,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,3,42,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,3,42,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,3,42,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,3,43,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,3,43,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,3,43,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E0,3,44,raw,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E1,3,44,normalized,linear,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E2,3,44,normalized,mlp,fp32,,,,,,,,,,,,,,,,,,,,,,,development selection; no test evaluation
+E3,final,42,selected,selected,dynamic_int8_weights,,,,,,,,,,,,,,,,,,,,,,,selected configuration; calibrate on val before test

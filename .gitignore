@@ -1,0 +1,38 @@
+# Local environment and credentials
+.agents/
+.aws/
+.codex/
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+local.properties
+*.jks
+*.keystore
+
+# Python caches and build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+.gradle/
+.DS_Store
+
+# Private data, downloaded/trained models and experiment output
+data/
+datasets/
+runs/
+saved_model/
+*.tflite
+*.task
+*.keras
+*.h5
+*.mp4
+*.webm

@@ -2,6 +2,8 @@
 
 Thời lượng: 21 ngày, 3 thành viên. Đây là kế hoạch thực nghiệm và mã khởi đầu; chưa có kết quả huấn luyện, dữ liệu thu thực tế hoặc phép đo điện thoại. Các số lượng mẫu và mục tiêu bên dưới là đề xuất, không phải kết quả đã đạt.
 
+Ngôn ngữ đã chọn: **Java cho ứng dụng Android, XML cho giao diện Views**; **Python cho xử lý dữ liệu, huấn luyện, chuyển đổi và đánh giá mô hình**. Các ví dụ tích hợp CameraX, MediaPipe và LiteRT được triển khai bằng Java.
+
 Buổi sắp tới có thời lượng khoảng 20 phút, **chia sẻ kiến thức triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện ký hiệu**. Dùng [SEMINAR_KIEN_THUC_20_PHUT.md](SEMINAR_KIEN_THUC_20_PHUT.md) để trình bày hành trình từ mô hình đã học, chuyển đổi và tích hợp đến camera, suy luận và giao diện. Khái niệm được giải thích tại bước cần dùng, không tách thành chuỗi định nghĩa nhập môn. Lộ trình bên dưới là tài liệu triển khai đọc thêm; không cần đưa fold/seed, mã chạy và lịch thu mẫu vào bài nói chính. Không dùng kế hoạch như bằng chứng đã hoàn thành Android hoặc đã đạt chỉ tiêu.
 
 **1. Phạm vi và quyết định kỹ thuật**
@@ -176,7 +178,7 @@ Lệnh evaluation xuất thống kê trên mẫu cố định từng lượt, kh
 
 **7. Xác minh chuyển đổi và tối ưu**
 
-Tài liệu triển khai hiện dùng tên LiteRT; `.tflite` tiếp tục là định dạng cần dùng [R9]. Trên Android, API `CompiledModel` là hướng hiện hành; `Interpreter` vẫn phục vụ tương thích. Chọn một bộ API/phiên bản và xác minh với điện thoại, không trộn các ví dụ thuộc nhiều thế hệ [R10].
+Tài liệu triển khai hiện dùng tên LiteRT; `.tflite` tiếp tục là định dạng cần dùng [R9]. Trên Android, API `CompiledModel` là hướng hiện hành và có ví dụ gọi bằng Java; `Interpreter` vẫn phục vụ tương thích [R10]. Chốt API, phiên bản và cách cung cấp runtime (đóng gói cùng ứng dụng hoặc Google Play services), rồi xác minh với điện thoại. Với ví dụ dùng Play services, hoàn tất khởi tạo runtime trước khi chạy mô hình; không trộn cách khởi tạo của hai chế độ.
 
 Thứ tự:
 
@@ -198,19 +200,19 @@ Với I/O int8, dùng `q = clip(round(x / scale) + zero_point)` và `x = (q - ze
 
 **8. Android: trình tự triển khai cụ thể**
 
-1. Tạo ứng dụng Kotlin, xin quyền camera, `Preview` và `ImageAnalysis` CameraX.
-2. Bind lifecycle; dùng executor nền. Đặt `STRATEGY_KEEP_ONLY_LATEST` để tránh hàng đợi ảnh cũ. Đóng `ImageProxy` sau khi consumer dùng xong; với xử lý đồng bộ đặt trong `finally`. Với xử lý async phải giữ dữ liệu/ownership hợp lệ tới callback hoặc copy trước [R12].
+1. Tạo ứng dụng Android bằng **Java**, dùng giao diện XML với `PreviewView`, vùng hiển thị nhãn và trạng thái. Xin quyền camera, kết nối `Preview` và `ImageAnalysis` CameraX; tham khảo tab/ví dụ Java trong tài liệu [R12].
+2. Bind lifecycle; dùng `ExecutorService` cho xử lý nền, cập nhật giao diện trên main thread. Đặt `STRATEGY_KEEP_ONLY_LATEST` để tránh hàng đợi ảnh cũ. Đóng `ImageProxy` sau khi consumer dùng xong; với xử lý đồng bộ đặt trong `finally`. Với xử lý async phải giữ dữ liệu/ownership hợp lệ tới callback hoặc copy trước [R12].
 3. Lấy ảnh đúng chiều theo rotation metadata; đảm bảo image dimensions đúng sau xoay. Dùng ảnh này cho Hand Landmarker; vẽ điểm để kiểm tra bằng mắt.
    Chốt camera sau cho bản đầu. Kiểm tra metadata handedness bằng tay phải/trái đã biết và ảnh gốc/phản chiếu. Theo tài liệu hiện tại, phản chiếu ảnh đầu vào làm đảo nhãn handedness [R3]. Handedness vẫn có thể dự đoán sai; chỉ bật chặn tay trái khi đã kiểm chứng quy ước trên thiết bị. Không tự lật x theo nhãn mà chưa kiểm thử toàn pipeline; chuyển sang camera trước là một thay đổi cấu hình cần xác minh.
 4. Ban đầu dùng chế độ xử lý đơn giản. Khi sang live stream phải dùng timestamp tăng đơn điệu, đồng bộ callback và bỏ kết quả lỗi thời; đo theo frame ID.
 5. Chọn đúng một bàn tay theo phạm vi, tạo vector bằng cùng công thức Python. Không có tay hoặc vector lỗi: hiển thị chưa có tay/không đủ dữ liệu, xóa lịch sử cũ.
-6. Đóng gói Hand Landmarker `.task`, classifier `.tflite` và `config.json` vào asset. Khởi tạo runtime một lần; tái sử dụng buffer; chạy classifier trên worker thread.
+6. Đóng gói Hand Landmarker `.task`, classifier `.tflite` và `config.json` vào asset. Tích hợp `HandLandmarker` theo ví dụ Android Java [R3]. Khởi tạo runtime một lần; tái sử dụng buffer; chạy classifier trên worker thread. Đóng model, buffer và executor khi không còn dùng.
 7. Map `argmax` theo đúng `config.labels`. Nếu dưới `config.threshold`, trả chưa nhận diện. Ngưỡng phải được chốt trên validation và xác minh lại sau đổi định dạng mô hình.
 8. Lọc thời gian bằng giữ nhãn nhất quán trong khoảng 150–300 ms, chọn trên validation. Dùng thời gian thay vì đúng N frame khi FPS thay đổi. Reset khi mất tay, nhãn không đạt ngưỡng hoặc session đổi.
 9. Log thời gian bằng clock đơn điệu. Không đưa nhãn cũ lên giao diện sau khi tay đã rời khung hình. Test chuyển tư thế A→B và tay vào/ra khung hình.
 10. Sau CPU baseline, chỉ thêm GPU/NPU nếu đo cho thấy cần; nếu runtime/delegate không hỗ trợ model hoặc chậm hơn, giữ CPU.
 
-Để chạy thử bản FP32 bằng CompiledModel, xem Kotlin quickstart chính thức [R10], dùng đường dẫn file model thực tế, tạo input/output buffers rồi ghi 63 float. API và imports cần theo phiên bản đã khóa trong Gradle; đoạn mô tả này không thay thế một Android project đã build.
+Để chạy thử bản FP32 bằng `CompiledModel`, dùng ví dụ **Java** trong tài liệu [R10]: khởi tạo runtime theo chế độ đã chọn, tạo model và input/output buffers, ghi 63 giá trị `float`, chạy suy luận rồi đọc 10 điểm đầu ra. Tái sử dụng các tài nguyên qua nhiều frame và giải phóng khi kết thúc. Ví dụ Java qua Play services cần hoàn tất `LiteRt.initialize(...)` trước khi tạo model; nếu dùng thao tác chờ thì chỉ chờ trên background thread. API và imports cần theo phiên bản đã khóa trong Gradle; đoạn mô tả này không thay thế một Android project đã build.
 
 **9. Đánh giá đúng đơn vị và tránh kết luận quá mức**
 
@@ -273,7 +275,7 @@ Sản phẩm nộp: APK chạy offline, source Android + ML, dataset manifest/sp
 | R7 | [Howard và cộng sự, ICCV 2019 — Searching for MobileNetV3](https://arxiv.org/abs/1905.02244) | Cơ sở chọn CNN nhẹ nếu pilot cho thấy landmark thiếu thông tin; chưa thể dùng để dự đoán accuracy của dự án |
 | R8 | [scikit-learn — Cross-validation, mục dữ liệu có group](https://scikit-learn.org/stable/modules/cross_validation.html) | Chia theo signer/trial, tránh train và test chứa mẫu liên quan |
 | R9 | [Google AI Edge — Convert TensorFlow models](https://developers.google.com/edge/litert/conversion/tensorflow/convert_tf) | Xuất SavedModel sang TFLite FP32 và kiểm tra conversion |
-| R10 | [Google AI Edge — LiteRT for Android](https://developers.google.com/edge/litert/android) | Chọn runtime, CompiledModel/Interpreter, dependency và tương thích điện thoại |
+| R10 | [Google AI Edge — LiteRT for Android](https://developers.google.com/edge/litert/android), [CompiledModel Java qua Play services](https://developers.google.com/edge/litert/android/compiled_model_java), [Interpreter Java](https://developers.google.com/edge/litert/android/java) | Chọn runtime/API và tham khảo ví dụ Java; kiểm tra cách khởi tạo, dependency và tương thích điện thoại |
 | R11 | [Google AI Edge — TFLite Quantizer to LiteRT Quantizer Migration Guide](https://developers.google.com/edge/litert/quantization/tflq_to_litertq_migration), [Model optimization](https://developers.google.com/edge/litert/quantization/model_optimization) | Thực nghiệm E3: dynamic/static/FP16, calibration và kiểu I/O |
 | R12 | [Android Developers — CameraX image analysis](https://developer.android.com/media/camera/camerax/analyze) | Worker thread, rotation, backpressure và vòng đời ImageProxy |
 | R13 | [LiteRT — Benchmark tools README](https://github.com/google-ai-edge/LiteRT/blob/main/litert/tools/README.md) | Warm-up và benchmark inference; bổ sung log ứng dụng để đo toàn pipeline |

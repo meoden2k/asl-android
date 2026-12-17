@@ -2,6 +2,8 @@
 
 Tìm hiểu triển khai mô hình học máy trên Android bằng TensorFlow Lite/LiteRT, minh họa qua nhận diện một tập chữ cái ASL tĩnh.
 
+Ngôn ngữ triển khai dự kiến: **Java và giao diện XML cho ứng dụng Android**; **Python cho dữ liệu, huấn luyện, chuyển đổi và đánh giá mô hình**.
+
 ## Trạng thái
 
 Repository hiện gồm tài liệu seminar, lộ trình nghiên cứu và mã Python khởi đầu cho huấn luyện/đánh giá. Chưa có ứng dụng Android, dataset tự thu hoặc mô hình đã huấn luyện được xác minh. Các con số minh họa trong tài liệu không phải kết quả thực nghiệm.

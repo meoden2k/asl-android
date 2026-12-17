@@ -4,6 +4,8 @@ Bài nói đi theo một câu hỏi: **“Từ mô hình đã học, làm thế 
 
 Bố cục gồm bốn phần theo nội dung, không phụ thuộc số người trình bày hay số slide. Các khái niệm chỉ được giải thích ở bước cần dùng. TensorFlow Lite hiện có tên LiteRT; dùng “LiteRT” cho runtime và “.tflite” cho file mô hình [1].
 
+Hướng triển khai minh họa: ứng dụng Android viết bằng **Java**, giao diện XML; phần huấn luyện và chuyển đổi mô hình dùng **Python**.
+
 | Phần | Thời lượng | Vai trò trong bài nói |
 |---|---|---|
 | 1. Bài toán và mục tiêu | 3 phút | Cho người nghe biết ứng dụng làm gì và vì sao chạy trên điện thoại |
@@ -90,7 +92,7 @@ flowchart LR
     E --> B
 ```
 
-Giả sử F2, F3, F4 lần lượt tới khi F1 vẫn đang xử lý: chỉ giữ frame mới nhất trong vùng chờ, thay vì xếp hàng toàn bộ ảnh cũ [3]. Không hủy F1 đang chạy. Lời giải thích: “Kết quả cần bám động tác hiện tại; không nhất thiết phân tích mọi frame.” Không đọc API, dependency hoặc mã Kotlin trên slide chính.
+Giả sử F2, F3, F4 lần lượt tới khi F1 vẫn đang xử lý: chỉ giữ frame mới nhất trong vùng chờ, thay vì xếp hàng toàn bộ ảnh cũ [3]. Không hủy F1 đang chạy. Lời giải thích: “Kết quả cần bám động tác hiện tại; không nhất thiết phân tích mọi frame.” Không đọc API, dependency hoặc mã Java trên slide chính.
 
 **Bước C: Chạy dự đoán và hiển thị kết quả — khoảng 2 phút.**
 

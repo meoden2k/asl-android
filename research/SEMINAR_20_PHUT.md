@@ -100,7 +100,7 @@ Phân biệt vai trò: CameraX lấy ảnh; MediaPipe tạo landmark; mô hình 
 
 Lời nói: “MediaPipe là thành phần pretrained, không phải phần nhóm tự huấn luyện. Khi đo hiệu năng, nhóm phải tính cả MediaPipe và xử lý ảnh, vì một classifier nhỏ chưa đồng nghĩa cả ứng dụng nhanh.”
 
-Tên LiteRT và định dạng `.tflite` cần ghi theo tài liệu hiện hành [R9–R12]. Không mất thời gian đọc từng API Kotlin trên slide.
+Tên LiteRT và định dạng `.tflite` cần ghi theo tài liệu hiện hành [R9–R12]. Ứng dụng Android theo lựa chọn Java và giao diện XML trong lộ trình hiện hành; không mất thời gian đọc từng API Java trên slide.
 
 **Slide 6 — Baseline và đặc trưng**
 

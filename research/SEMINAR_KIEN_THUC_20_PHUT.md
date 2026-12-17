@@ -15,7 +15,7 @@ Hướng triển khai minh họa: ứng dụng Android viết bằng **Java**, g
 
 Tổng 18 phút nội dung, còn 2 phút dự phòng hoặc trao đổi ngắn. Đây là seminar tìm hiểu; các ví dụ chưa phải kết quả huấn luyện hoặc Android đã được xác minh.
 
-Nếu tổng 20 phút phải gồm **5 phút hỏi đáp**, dùng lịch **3–3–6–3 phút** cho bốn phần. Rút phần 2 từ 4 xuống 3 phút bằng cách giữ sơ đồ và vai trò các thành phần; rút bước B từ 4 xuống 2 phút bằng cách dùng hai sơ đồ dưới đây, chỉ nêu một câu cho mỗi lỗi. Khi đó phần 3 gồm A/B/C = 2/2/2 phút. Câu hỏi chuẩn bị trước xem [phụ lục hỏi đáp](SEMINAR_KIEN_THUC_MO_RONG.md).
+Nếu tổng 20 phút phải gồm **5 phút hỏi đáp**, dùng lịch **3–3–6–3 phút** cho bốn phần. Rút phần 2 từ 4 xuống 3 phút bằng cách giữ sơ đồ và vai trò các thành phần; rút bước B từ 4 xuống 2 phút bằng cách dùng hai sơ đồ dưới đây, chỉ nêu một câu cho mỗi lỗi. Khi đó phần 3 gồm A/B/C = 2/2/2 phút.
 
 **1. Bài toán và mục tiêu — 3 phút**
 
@@ -141,4 +141,4 @@ Lời kết: “Đưa mô hình lên Android là nối đúng mô hình với d�
 | [4. Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Giải pháp lấy điểm tay, phần 2 |
 | [5. Model optimization](https://developers.google.com/edge/litert/quantization/model_optimization) | Hướng tối ưu, phần 4 |
 
-Chi tiết thực nghiệm: [LO_TRINH.md](LO_TRINH.md). Kiến thức nền: [bản khảo sát khái niệm](SEMINAR_KIEN_THUC_MO_RONG.md). Số người trình bày và số slide không quyết định bố cục nội dung này.
+Chi tiết thực nghiệm: [LO_TRINH.md](LO_TRINH.md). Số người trình bày và số slide không quyết định bố cục nội dung này.

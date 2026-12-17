@@ -21,9 +21,7 @@ Phạm vi đề xuất: 10 chữ cái ASL tĩnh **A, B, C, D, F, I, L, O, V, Y**
 
 - [Nội dung seminar 20 phút](research/SEMINAR_KIEN_THUC_20_PHUT.md): bố cục bốn phần, từ bài toán đến triển khai và đánh giá Android.
 - [Lộ trình nghiên cứu](research/LO_TRINH.md): dữ liệu, baseline, các phép so sánh và hướng triển khai.
-- [Kiến thức nền và phụ lục](research/SEMINAR_KIEN_THUC_MO_RONG.md).
 - [Phạm vi kiểm tra mã](research/VERIFICATION.md).
-- [Kết quả rà soát repository](research/REVIEW.md).
 
 ## Mã khởi đầu
 
